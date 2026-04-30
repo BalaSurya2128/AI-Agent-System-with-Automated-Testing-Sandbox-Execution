@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Sandbox</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    textarea { width: 100%; height: 120px; }
+    button { margin-top: 10px; padding: 10px; }
+    pre { background: #f4f4f4; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<h2>🤖 AI Agent Sandbox</h2>
+
+<textarea id="code">calculate (5*10)+20</textarea>
+<br>
+<button onclick="runCode()">Run</button>
+
+<h3>Output:</h3>
+<pre id="output"></pre>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.25.0/full/pyodide.js"></script>
+
+<script>
+let pyodideReady = loadPyodide();
+
+// 🧠 SMART ROUTER
+function detectInputType(code) {
+    code = code.trim().toLowerCase();
+
+    // Python patterns
+    if (
+        code.startsWith("print") ||
+        code.includes("=") ||
+        code.includes("for ") ||
+        code.includes("while ") ||
+        code.includes("def ") ||
+        code.includes("import ")
+    ) {
+        return "python";
+    }
+
+    // Agent patterns
+    if (
+        code.includes("calculate") ||
+        code.includes("what") ||
+        code.includes("how") ||
+        code.includes("find")
+    ) {
+        return "agent";
+    }
+
+    return "agent";
+}
+
+async function runCode() {
+    let pyodide = await pyodideReady;
+    let code = document.getElementById("code").value;
+    let outputBox = document.getElementById("output");
+
+    let type = detectInputType(code);
+
+    try {
+        // 🟢 PYTHON SANDBOX
+        if (type === "python") {
+
+            pyodide.runPython(`
+import sys
+from io import StringIO
+sys.stdout = StringIO()
+            `);
+
+            await pyodide.runPythonAsync(code);
+            let output = pyodide.runPython("sys.stdout.getvalue()");
+
+            outputBox.innerText = "🟢 Python Sandbox:\n" + output;
+        }
+
+        // 🤖 AGENT CALL
+        else {
+            let response = await fetch("http://127.0.0.1:8000/run-agent", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ input: code })
+            });
+
+            let data = await response.json();
+
+            outputBox.innerText = "🤖 Agent Output:\n" + JSON.stringify(data, null, 2);
+        }
+
+    } catch (err) {
+        outputBox.innerText = "❌ Error:\n" + err;
+    }
+}
+</script>
+
+</body>
+</html>

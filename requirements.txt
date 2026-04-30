@@ -1,0 +1,34 @@
+fastapi
+uvicorn
+langchain
+langchain-openai
+langgraph
+openai
+python-dotenv
+pydantic
+requests# 🔹 FastAPI & Server
+fastapi
+uvicorn
+
+# 🔹 Data validation
+pydantic
+
+# 🔹 LangGraph / LangChain
+langchain
+langgraph
+langchain-openai
+
+# 🔹 OpenAI / Azure OpenAI
+openai
+
+# 🔹 Environment variables
+python-dotenv
+
+# 🔹 HTTP requests (for test runner)
+requests
+
+# 🔹 Optional (recommended utilities)
+typing-extensions
+
+# 🔹 (Optional for future scaling / async)
+httpx
